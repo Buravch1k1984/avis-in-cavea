@@ -40,15 +40,11 @@ body {
 .hotspot {
   position: absolute;
   display: block;
-  border-radius: 2px;
-  transition: background 0.16s ease, box-shadow 0.16s ease;
 }
 
-.hotspot:hover,
 .hotspot:focus-visible {
-  background: rgba(200, 0, 15, 0.1);
-  box-shadow: 0 0 18px rgba(255, 0, 18, 0.45), inset 0 0 14px rgba(255, 0, 18, 0.18);
-  outline: 1px solid rgba(220, 0, 15, 0.25);
+  outline: 1px solid rgba(220, 0, 15, 0.35);
+  outline-offset: 2px;
 }
 
 .hotspot-sketches {
