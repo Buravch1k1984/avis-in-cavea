@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#030202" />
+    <title>Sketches — AVIS IN CAVEA</title>
+    <meta name="description" content="Tattoo sketches by AVIS IN CAVEA." />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23030202'/%3E%3Crect x='5' y='5' width='22' height='22' fill='none' stroke='%23a90008' stroke-width='1.5'/%3E%3C/svg%3E" />
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body class="font-mono">
+    <div class="flex h-svh flex-col overflow-hidden">
+      <header class="flex items-center justify-between px-4 pt-4 text-[11px] tracking-[0.22em] uppercase md:px-6 md:text-[12px]">
+        <a href="./index.html" class="opacity-70 transition-opacity hover:opacity-100 focus-visible:opacity-100">&#8592; main</a>
+        <span class="opacity-35">avis in cavea</span>
+      </header>
+
+      <nav id="pager" aria-label="Gallery pages" class="mt-2 flex flex-wrap items-center justify-center gap-x-0.5 px-3 text-[12px] tracking-[0.14em] md:mt-3 md:text-[13px]"></nav>
+
+      <div class="relative flex min-h-0 flex-1 items-stretch">
+        <button id="prev" class="nav-arrow z-10 w-8 shrink-0 md:w-12" aria-label="Previous page">&#8249;</button>
+        <div id="grid" class="grid min-h-0 flex-1 grid-cols-2 grid-rows-2 gap-[1.6vmin] py-2 pr-1 md:grid-cols-3"></div>
+        <button id="next" class="nav-arrow z-10 w-8 shrink-0 md:w-12" aria-label="Next page">&#8250;</button>
+      </div>
+
+      <div class="h-4 shrink-0"></div>
+    </div>
+
+    <dialog id="viewer" class="viewer" aria-label="Sketch viewer">
+      <img id="viewer-image" alt="" />
+      <button id="viewer-close" class="viewer-btn viewer-close" aria-label="Close">&#10005;</button>
+      <button id="viewer-prev" class="viewer-btn viewer-prev" aria-label="Previous sketch">&#8249;</button>
+      <button id="viewer-next" class="viewer-btn viewer-next" aria-label="Next sketch">&#8250;</button>
+    </dialog>
+
+    <script type="module" src="/src/sketches.js"></script>
+  </body>
+</html>

@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="1000" viewBox="0 0 800 1000">
+<rect width="100%" height="100%" fill="#050303"/>
+<rect x="2" y="2" width="796" height="996" fill="none" stroke="#a90008" stroke-opacity="0.45" stroke-width="2"/>
+<text x="50%" y="50%" fill="#a90008" fill-opacity="0.55" font-family="Courier New, monospace" font-size="36" font-weight="700" letter-spacing="0.18em" text-anchor="middle" dominant-baseline="middle">sketch 01</text>
+</svg>
