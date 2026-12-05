@@ -112,15 +112,13 @@ function renderPager() {
 function renderGrid() {
   grid.replaceChildren()
 
-  const list = pages[page]
+  const list = pages[page].map((item, slot) => ({ ...item, index: page * perPage() + slot }))
   const width = grid.clientWidth || 1
   const height = grid.clientHeight || 1
 
   const columns = distribute(list)
   const solved = solveWidths(columns, width * INSET)
   const shrink = solved.height > height ? height / solved.height : 1
-
-  let offset = page * perPage()
 
   columns.forEach((column, index) => {
     const columnEl = document.createElement('div')
@@ -129,11 +127,10 @@ function renderGrid() {
     columnEl.style.setProperty('--shift', `${OFFSETS[index % OFFSETS.length]}px`)
 
     column.forEach((item) => {
-      const position = offset++
       const card = document.createElement('button')
       card.type = 'button'
       card.className = 'sketch-card'
-      card.setAttribute('aria-label', `Open sketch ${position + 1}`)
+      card.setAttribute('aria-label', `Open sketch ${item.index + 1}`)
 
       const img = document.createElement('img')
       img.src = item.src
@@ -142,7 +139,7 @@ function renderGrid() {
       img.decoding = 'async'
 
       card.append(img)
-      card.addEventListener('click', () => openViewer(position))
+      card.addEventListener('click', () => openViewer(item.index))
       columnEl.append(card)
     })
 
