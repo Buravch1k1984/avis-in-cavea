@@ -106,11 +106,23 @@ body {
 }
 
 .sketch-stage {
-  background:
-    radial-gradient(ellipse 62% 48% at 78% 10%, rgba(122, 0, 11, 0.2), transparent 62%),
-    radial-gradient(ellipse 56% 42% at 12% 84%, rgba(110, 0, 9, 0.18), transparent 64%),
-    radial-gradient(ellipse 44% 34% at 50% 52%, rgba(58, 0, 6, 0.26), transparent 72%),
-    #030202;
+  position: relative;
+  background: #030202;
+}
+
+.sketch-stage::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  background: url("./assets/roses.jpg") center / cover no-repeat;
+  filter: blur(8px) brightness(1.18) saturate(1.6);
+  pointer-events: none;
+}
+
+.sketch-stage > * {
+  position: relative;
+  z-index: 1;
 }
 
 .chrome {
@@ -128,7 +140,7 @@ body {
   display: flex;
   flex-direction: column;
   justify-content: center;
-  gap: 18px;
+  gap: 24px;
   flex: none;
   transform: translateY(var(--shift, 0px));
 }

@@ -23,8 +23,8 @@ const viewerNext = document.getElementById('viewer-next')
 
 const desktopQuery = window.matchMedia('(min-width: 768px)')
 
-const GAP = 18
-const INSET = 0.965
+const GAP = 24
+const INSET = 0.94
 const OFFSETS = [0, -16, 12, -7]
 
 let items = []
