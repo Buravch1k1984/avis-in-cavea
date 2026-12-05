@@ -1,14 +1,27 @@
 import './style.css'
+import order from './sketches-order.json'
 
-const modules = import.meta.glob('../скетчи/*.{jpg,jpeg,png,webp,avif,gif,svg}', {
-  eager: true,
-  import: 'default'
-})
+const modules = import.meta.glob(
+  '../скетчи/*.{jpg,jpeg,png,webp,avif,gif,svg,JPG,JPEG,PNG,WEBP,AVIF,GIF,SVG}',
+  {
+    eager: true,
+    import: 'default'
+  }
+)
 
 const collator = new Intl.Collator(undefined, { numeric: true, sensitivity: 'base' })
 
+const rank = new Map(order.map((name, index) => [name, index]))
+const rankOf = (path) => {
+  const name = path.split('/').pop()
+  return rank.has(name) ? rank.get(name) : -1
+}
+
 const sources = Object.keys(modules)
-  .sort((a, b) => collator.compare(a, b))
+  .sort((a, b) => {
+    const delta = rankOf(a) - rankOf(b)
+    return delta !== 0 ? delta : collator.compare(a, b)
+  })
   .map((path) => modules[path])
 
 const grid = document.getElementById('grid')
@@ -32,7 +45,7 @@ let page = 0
 let pages = [[]]
 let viewerIndex = 0
 
-const perPage = () => (desktopQuery.matches ? 6 : 4)
+const perPage = () => (desktopQuery.matches ? 6 : 1)
 
 function measure(src) {
   return new Promise((resolve) => {
@@ -54,7 +67,7 @@ function columnCount(total) {
     if (total <= 2) return total
     return total <= 6 ? 3 : 4
   }
-  return total <= 3 ? total : 2
+  return 1
 }
 
 function distribute(list) {
@@ -82,8 +95,12 @@ function solveWidths(columns, width) {
 }
 
 function renderPager() {
+  const mobile = !desktopQuery.matches
   const visible = pages.length > 1
+
   pager.hidden = !visible
+  prevBtn.hidden = mobile
+  nextBtn.hidden = mobile
 
   pager.replaceChildren()
   if (!visible) return
@@ -109,15 +126,34 @@ function renderPager() {
   nextBtn.disabled = page >= pages.length - 1
 }
 
+function makeCard(item) {
+  const card = document.createElement('button')
+  card.type = 'button'
+  card.className = 'sketch-card'
+  card.setAttribute('aria-label', `Open sketch ${item.index + 1}`)
+
+  const img = document.createElement('img')
+  img.src = item.src
+  img.alt = ''
+  img.loading = 'lazy'
+  img.decoding = 'async'
+
+  card.append(img)
+  card.addEventListener('click', () => openViewer(item.index))
+
+  return card
+}
+
 function renderGrid() {
   grid.replaceChildren()
 
-  const list = pages[page].map((item, slot) => ({ ...item, index: page * perPage() + slot }))
   const width = grid.clientWidth || 1
   const height = grid.clientHeight || 1
 
+  const list = pages[page].map((item, slot) => ({ ...item, index: page * perPage() + slot }))
+
   const columns = distribute(list)
-  const solved = solveWidths(columns, width * INSET)
+  const solved = solveWidths(columns, desktopQuery.matches ? width * INSET : width)
   const shrink = solved.height > height ? height / solved.height : 1
 
   columns.forEach((column, index) => {
@@ -126,22 +162,7 @@ function renderGrid() {
     columnEl.style.width = `${solved.widths[index] * shrink}px`
     columnEl.style.setProperty('--shift', `${OFFSETS[index % OFFSETS.length]}px`)
 
-    column.forEach((item) => {
-      const card = document.createElement('button')
-      card.type = 'button'
-      card.className = 'sketch-card'
-      card.setAttribute('aria-label', `Open sketch ${item.index + 1}`)
-
-      const img = document.createElement('img')
-      img.src = item.src
-      img.alt = ''
-      img.loading = 'lazy'
-      img.decoding = 'async'
-
-      card.append(img)
-      card.addEventListener('click', () => openViewer(item.index))
-      columnEl.append(card)
-    })
+    column.forEach((item) => columnEl.append(makeCard(item)))
 
     grid.append(columnEl)
   })

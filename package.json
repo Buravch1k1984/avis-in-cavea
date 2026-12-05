@@ -4,7 +4,9 @@
   "version": "1.0.0",
   "type": "module",
   "scripts": {
+    "predev": "node scripts/update-order.mjs",
     "dev": "vite",
+    "prebuild": "node scripts/update-order.mjs",
     "build": "vite build",
     "preview": "vite preview"
   },
