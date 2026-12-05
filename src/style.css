@@ -105,17 +105,68 @@ body {
   }
 }
 
+.sketch-stage {
+  background:
+    radial-gradient(ellipse 62% 48% at 78% 10%, rgba(122, 0, 11, 0.2), transparent 62%),
+    radial-gradient(ellipse 56% 42% at 12% 84%, rgba(110, 0, 9, 0.18), transparent 64%),
+    radial-gradient(ellipse 44% 34% at 50% 52%, rgba(58, 0, 6, 0.26), transparent 72%),
+    #030202;
+}
+
+.chrome {
+  text-shadow: 0 0 9px rgba(190, 0, 12, 0.6);
+  filter: blur(0.3px);
+}
+
 .sketch-card {
   appearance: none;
+  position: relative;
   display: grid;
   place-items: center;
   overflow: hidden;
-  padding: 7px;
-  border: 1px solid rgba(196, 0, 14, 0.5);
-  background: #050303;
-  box-shadow: 0 0 14px rgba(190, 0, 10, 0.3), inset 0 0 20px rgba(140, 0, 8, 0.16);
+  padding: 0;
+  border: 0;
+  background: transparent;
   cursor: zoom-in;
-  transition: box-shadow 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+  transition: transform 0.25s ease;
+}
+
+.sketch-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border: 1.5px solid rgba(200, 0, 12, 0.55);
+  box-shadow: 0 0 18px rgba(190, 0, 10, 0.45), inset 0 0 26px rgba(150, 0, 8, 0.22);
+  filter: blur(1.1px);
+  pointer-events: none;
+}
+
+.sketch-card img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  opacity: 0.95;
+  filter: invert(1) grayscale(1) contrast(1.4) brightness(0.55) sepia(1) saturate(9) hue-rotate(-34deg) blur(0.75px);
+  transition: filter 0.25s ease;
+}
+
+.sketch-card:hover img,
+.sketch-card:focus-visible img {
+  filter: invert(1) grayscale(1) contrast(1.45) brightness(0.66) sepia(1) saturate(9) hue-rotate(-34deg) blur(0.4px);
+}
+
+.sketch-card:hover::before,
+.sketch-card:focus-visible::before {
+  border-color: rgba(255, 20, 32, 0.8);
+  box-shadow: 0 0 26px rgba(255, 0, 18, 0.5), inset 0 0 26px rgba(190, 0, 12, 0.28);
+}
+
+.sketch-card:focus-visible {
+  outline: none;
+}
+
+.sketch-card:active {
+  transform: scale(0.985) rotate(0deg);
 }
 
 .sketch-card:nth-child(4n + 1) {
@@ -132,17 +183,6 @@ body {
 
 .sketch-card:nth-child(4n + 4) {
   transform: rotate(1.3deg);
-}
-
-.sketch-card:hover,
-.sketch-card:focus-visible {
-  border-color: rgba(255, 20, 32, 0.85);
-  box-shadow: 0 0 26px rgba(255, 0, 18, 0.5), inset 0 0 26px rgba(190, 0, 12, 0.22);
-  outline: none;
-}
-
-.sketch-card:active {
-  transform: scale(0.985) rotate(0deg);
 }
 
 .nav-arrow {
@@ -222,6 +262,7 @@ body {
   max-width: 100%;
   max-height: 100%;
   object-fit: contain;
+  filter: invert(1) grayscale(1) contrast(1.4) brightness(0.6) sepia(1) saturate(9) hue-rotate(-34deg) blur(0.55px);
 }
 
 .viewer-btn {
