@@ -118,10 +118,19 @@ body {
   filter: blur(0.3px);
 }
 
-.sketch-row {
+.chrome-blur {
+  color: var(--color-blood-hi);
+  filter: blur(0.5px);
+  text-shadow: 0 0 10px rgba(255, 21, 32, 0.75), 0 0 24px rgba(170, 0, 10, 0.55);
+}
+
+.sketch-column {
   display: flex;
+  flex-direction: column;
   justify-content: center;
-  gap: 10px;
+  gap: 18px;
+  flex: none;
+  transform: translateY(var(--shift, 0px));
 }
 
 .sketch-card {
@@ -138,8 +147,7 @@ body {
 .sketch-card img {
   display: block;
   width: 100%;
-  height: 100%;
-  object-fit: contain;
+  height: auto;
 }
 
 .sketch-card:focus-visible {

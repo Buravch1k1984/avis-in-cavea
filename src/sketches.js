@@ -23,7 +23,9 @@ const viewerNext = document.getElementById('viewer-next')
 
 const desktopQuery = window.matchMedia('(min-width: 768px)')
 
-const GAP = 10
+const GAP = 18
+const INSET = 0.965
+const OFFSETS = [0, -16, 12, -7]
 
 let items = []
 let page = 0
@@ -47,8 +49,45 @@ function chunk(list, size) {
   return result.length ? result : [[]]
 }
 
+function columnCount(total) {
+  if (desktopQuery.matches) {
+    if (total <= 2) return total
+    return total <= 6 ? 3 : 4
+  }
+  return total <= 3 ? total : 2
+}
+
+function distribute(list) {
+  const count = columnCount(list.length)
+  const columns = Array.from({ length: count }, () => [])
+  const loads = new Array(count).fill(0)
+
+  list.forEach((item) => {
+    let target = 0
+    for (let i = 1; i < count; i++) if (loads[i] < loads[target]) target = i
+    columns[target].push(item)
+    loads[target] += 1 / item.aspect
+  })
+
+  return columns.filter((column) => column.length > 0)
+}
+
+function solveWidths(columns, width) {
+  const sums = columns.map((column) => column.reduce((acc, item) => acc + 1 / item.aspect, 0))
+  const inner = columns.reduce((acc, column, i) => acc + GAP * (column.length - 1) / sums[i], 0)
+  const denom = sums.reduce((acc, sum) => acc + 1 / sum, 0)
+  const height = (width - GAP * (columns.length - 1) + inner) / denom
+
+  return { widths: sums.map((sum, i) => (height - GAP * (columns[i].length - 1)) / sum), height }
+}
+
 function renderPager() {
+  const visible = pages.length > 1
+  pager.hidden = !visible
+
   pager.replaceChildren()
+  if (!visible) return
+
   pages.forEach((_, index) => {
     if (index > 0) {
       const dot = document.createElement('span')
@@ -65,50 +104,9 @@ function renderPager() {
     button.addEventListener('click', () => goTo(index))
     pager.append(button)
   })
+
   prevBtn.disabled = page === 0
   nextBtn.disabled = page >= pages.length - 1
-}
-
-function balancedRows(list, rowCount) {
-  const rows = []
-  const base = Math.floor(list.length / rowCount)
-  let extra = list.length % rowCount
-  let cursor = 0
-
-  for (let r = 0; r < rowCount; r++) {
-    const size = base + (extra > 0 ? 1 : 0)
-    if (extra > 0) extra--
-    rows.push(list.slice(cursor, cursor + size))
-    cursor += size
-  }
-
-  return rows
-}
-
-function measureRows(rows, width) {
-  const heights = rows.map(
-    (row) => (width - GAP * (row.length - 1)) / row.reduce((sum, item) => sum + item.aspect, 0)
-  )
-  const total = heights.reduce((a, b) => a + b, 0) + GAP * (rows.length - 1)
-  return { heights, total }
-}
-
-function chooseLayout(list, width, height) {
-  let best = null
-
-  for (let rowCount = 1; rowCount <= list.length; rowCount++) {
-    const rows = balancedRows(list, rowCount)
-    const { heights, total } = measureRows(rows, width)
-    const overflow = total > height ? total - height : 0
-    const waste = total > height ? 0 : height - total
-    const score = overflow * 1.6 + waste
-
-    if (!best || score < best.score) {
-      best = { rows, heights, total, score }
-    }
-  }
-
-  return best
 }
 
 function renderGrid() {
@@ -117,26 +115,25 @@ function renderGrid() {
   const list = pages[page]
   const width = grid.clientWidth || 1
   const height = grid.clientHeight || 1
-  const layout = chooseLayout(list, width, height)
 
-  const shrink = layout.total > height ? height / layout.total : 1
+  const columns = distribute(list)
+  const solved = solveWidths(columns, width * INSET)
+  const shrink = solved.height > height ? height / solved.height : 1
 
   let offset = page * perPage()
 
-  layout.rows.forEach((row, rowIndex) => {
-    const rowHeight = layout.heights[rowIndex] * shrink
+  columns.forEach((column, index) => {
+    const columnEl = document.createElement('div')
+    columnEl.className = 'sketch-column'
+    columnEl.style.width = `${solved.widths[index] * shrink}px`
+    columnEl.style.setProperty('--shift', `${OFFSETS[index % OFFSETS.length]}px`)
 
-    const rowEl = document.createElement('div')
-    rowEl.className = 'sketch-row'
-    rowEl.style.height = `${rowHeight}px`
-
-    row.forEach((item) => {
-      const index = offset++
+    column.forEach((item) => {
+      const position = offset++
       const card = document.createElement('button')
       card.type = 'button'
       card.className = 'sketch-card'
-      card.style.width = `${item.aspect * rowHeight}px`
-      card.setAttribute('aria-label', `Open sketch ${index + 1}`)
+      card.setAttribute('aria-label', `Open sketch ${position + 1}`)
 
       const img = document.createElement('img')
       img.src = item.src
@@ -145,11 +142,11 @@ function renderGrid() {
       img.decoding = 'async'
 
       card.append(img)
-      card.addEventListener('click', () => openViewer(index))
-      rowEl.append(card)
+      card.addEventListener('click', () => openViewer(position))
+      columnEl.append(card)
     })
 
-    grid.append(rowEl)
+    grid.append(columnEl)
   })
 }
 
