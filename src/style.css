@@ -140,7 +140,7 @@ body {
   display: flex;
   flex-direction: column;
   justify-content: center;
-  gap: 24px;
+  gap: 34px;
   flex: none;
   transform: translateY(var(--shift, 0px));
 }

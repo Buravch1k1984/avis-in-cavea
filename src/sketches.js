@@ -1,6 +1,6 @@
 import './style.css'
 
-const modules = import.meta.glob('./assets/sketches/*.{jpg,jpeg,png,webp,avif,gif,svg}', {
+const modules = import.meta.glob('../скетчи/*.{jpg,jpeg,png,webp,avif,gif,svg}', {
   eager: true,
   import: 'default'
 })
@@ -23,8 +23,8 @@ const viewerNext = document.getElementById('viewer-next')
 
 const desktopQuery = window.matchMedia('(min-width: 768px)')
 
-const GAP = 24
-const INSET = 0.94
+const GAP = 34
+const INSET = 0.9
 const OFFSETS = [0, -16, 12, -7]
 
 let items = []
