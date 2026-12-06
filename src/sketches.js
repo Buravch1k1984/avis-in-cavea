@@ -36,7 +36,8 @@ const viewerNext = document.getElementById('viewer-next')
 
 const desktopQuery = window.matchMedia('(min-width: 768px)')
 
-const GAP = 34
+const GAP_DESKTOP = 34
+const GAP_MOBILE = 10
 const INSET = 0.9
 const OFFSETS = [0, -16, 12, -7]
 
@@ -44,8 +45,10 @@ let items = []
 let page = 0
 let pages = [[]]
 let viewerIndex = 0
+let lastPerPage = 1
 
-const perPage = () => (desktopQuery.matches ? 6 : 1)
+const perPage = () => (desktopQuery.matches ? 6 : 4)
+const gap = () => (desktopQuery.matches ? GAP_DESKTOP : GAP_MOBILE)
 
 function measure(src) {
   return new Promise((resolve) => {
@@ -67,7 +70,7 @@ function columnCount(total) {
     if (total <= 2) return total
     return total <= 6 ? 3 : 4
   }
-  return 1
+  return total <= 1 ? 1 : 2
 }
 
 function distribute(list) {
@@ -86,12 +89,13 @@ function distribute(list) {
 }
 
 function solveWidths(columns, width) {
+  const space = gap()
   const sums = columns.map((column) => column.reduce((acc, item) => acc + 1 / item.aspect, 0))
-  const inner = columns.reduce((acc, column, i) => acc + GAP * (column.length - 1) / sums[i], 0)
+  const inner = columns.reduce((acc, column, i) => acc + space * (column.length - 1) / sums[i], 0)
   const denom = sums.reduce((acc, sum) => acc + 1 / sum, 0)
-  const height = (width - GAP * (columns.length - 1) + inner) / denom
+  const height = (width - space * (columns.length - 1) + inner) / denom
 
-  return { widths: sums.map((sum, i) => (height - GAP * (columns[i].length - 1)) / sum), height }
+  return { widths: sums.map((sum, i) => (height - space * (columns[i].length - 1)) / sum), height }
 }
 
 function renderPager() {
@@ -156,11 +160,12 @@ function renderGrid() {
   const solved = solveWidths(columns, desktopQuery.matches ? width * INSET : width)
   const shrink = solved.height > height ? height / solved.height : 1
 
+  const shifts = desktopQuery.matches ? OFFSETS : [0, 0]
   columns.forEach((column, index) => {
     const columnEl = document.createElement('div')
     columnEl.className = 'sketch-column'
     columnEl.style.width = `${solved.widths[index] * shrink}px`
-    columnEl.style.setProperty('--shift', `${OFFSETS[index % OFFSETS.length]}px`)
+    columnEl.style.setProperty('--shift', `${shifts[index % shifts.length]}px`)
 
     column.forEach((item) => columnEl.append(makeCard(item)))
 
@@ -169,7 +174,8 @@ function renderGrid() {
 }
 
 function layout() {
-  pages = chunk(items, perPage())
+  lastPerPage = perPage()
+  pages = chunk(items, lastPerPage)
   if (page >= pages.length) page = pages.length - 1
   renderPager()
   renderGrid()
@@ -237,7 +243,7 @@ grid.addEventListener('touchend', (event) => {
 })
 
 desktopQuery.addEventListener('change', () => {
-  page = Math.floor((page * 4) / perPage())
+  page = Math.floor((page * lastPerPage) / perPage())
   layout()
 })
 

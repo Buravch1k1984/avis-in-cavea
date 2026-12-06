@@ -140,9 +140,15 @@ body {
   display: flex;
   flex-direction: column;
   justify-content: center;
-  gap: 34px;
+  gap: 10px;
   flex: none;
   transform: translateY(var(--shift, 0px));
+}
+
+@media (min-width: 768px) {
+  .sketch-column {
+    gap: 34px;
+  }
 }
 
 .sketch-card {
